@@ -1,5 +1,5 @@
 # 使用 Node.js 的官方镜像作为基础镜像
-FROM node:18-alpine
+FROM node:25-alpine
 
 # 设置工作目录
 WORKDIR /app
