@@ -50,7 +50,7 @@
     "chalk": "^4.1.2",
     "commander": "^11.1.0",
     "fs-extra": "^11.3.2",
-    "inquirer": "^8.2.6",
+    "inquirer": "^12.10.0",
     "js-yaml": "^4.1.0",
     "uuid": "^9.0.1",
     "winston": "^3.11.0",
