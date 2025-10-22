@@ -1,0 +1,70 @@
+# 开发环境 Docker Compose 配置
+version: '3.8'
+
+services:
+  novel-workflow-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: novel-workflow-dev
+    ports:
+      - "3000:3000"
+    volumes:
+      # 挂载源代码目录，支持热重载
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./examples:/app/examples
+      - ./tests:/app/tests
+      - ./docs:/app/docs
+      - ./scripts:/app/scripts
+      # 持久化输入输出目录
+      - ./input:/app/input
+      - ./output:/app/output
+      - ./logs:/app/logs
+      # 不挂载 node_modules，使用容器内的版本
+    environment:
+      - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true
+      - CHOKIDAR_INTERVAL=1000
+      - LOG_LEVEL=debug
+    stdin_open: true
+    tty: true
+    networks:
+      - novel-network
+    restart: unless-stopped
+
+  # 可选：Redis 用于缓存和会话管理
+  redis-dev:
+    image: redis:7-alpine
+    container_name: novel-redis-dev
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - novel-network
+    restart: unless-stopped
+
+  # 可选：监控面板
+  monitoring:
+    image: grafana/grafana:latest
+    container_name: novel-monitoring
+    ports:
+      - "3100:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./config/monitoring/grafana:/etc/grafana/provisioning
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+    networks:
+      - novel-network
+    profiles:
+      - monitoring
+
+volumes:
+  redis-data:
+  grafana-data:
+
+networks:
+  novel-network:
+    driver: bridge

@@ -1,0 +1,227 @@
+# 多Agent协作工作流配置文件
+
+# 全局配置
+global:
+  logLevel: info
+  maxRetries: 3
+  defaultTimeout: 300000 # 5分钟
+  
+# Agent配置
+agents:
+  # 小说文本分析Agent
+  text-analysis-agent:
+    id: "text_analysis_01"
+    name: "小说文本分析专家"
+    role: "text_analyzer"
+    capabilities:
+      - "plot_structure_analysis"
+      - "character_analysis"
+      - "scene_identification"
+      - "emotion_rhythm_analysis"
+    config:
+      modelProvider: "openai"
+      modelName: "gpt-4"
+      temperature: 0.7
+      maxTokens: 4000
+      
+  # 内容校正Agent
+  content-revision-agent:
+    id: "content_revision_01"
+    name: "内容校正专家"
+    role: "content_revisor"
+    capabilities:
+      - "art_direction_correction"
+      - "script_timing_adjustment"
+      - "dialogue_optimization"
+      - "plot_focus_refinement"
+    config:
+      modelProvider: "openai"
+      modelName: "gpt-4"
+      temperature: 0.5
+      maxTokens: 6000
+      
+  # 配音台词提取Agent
+  dialogue-extraction-agent:
+    id: "dialogue_extraction_01"
+    name: "配音台词提取专家"
+    role: "dialogue_extractor"
+    capabilities:
+      - "dialogue_identification"
+      - "format_standardization"
+      - "emotional_tagging"
+      - "character_assignment"
+    config:
+      modelProvider: "openai"
+      modelName: "gpt-3.5-turbo"
+      temperature: 0.3
+      maxTokens: 8000
+      
+  # 场景提示词生成Agent
+  scene-generation-agent:
+    id: "scene_generation_01"
+    name: "场景提示词生成专家"
+    role: "scene_generator"
+    capabilities:
+      - "visual_element_enrichment"
+      - "composition_design"
+      - "color_scheme_planning"
+      - "detail_enhancement"
+    config:
+      modelProvider: "openai"
+      modelName: "gpt-4"
+      temperature: 0.8
+      maxTokens: 1000
+      supportedImageTools:
+        - "qwenimage"
+        - "即梦"
+        - "nanobanana"
+        
+  # 总结记录Agent
+  summary-agent:
+    id: "summary_01"
+    name: "总结记录专家"
+    role: "summarizer"
+    capabilities:
+      - "process_evaluation"
+      - "improvement_recommendation"
+      - "character_profiling"
+      - "final_report_generation"
+    config:
+      modelProvider: "openai"
+      modelName: "gpt-4"
+      temperature: 0.4
+      maxTokens: 3000
+
+# 工作流定义
+workflows:
+  novel-to-animation:
+    id: "novel_to_animation_v1"
+    name: "小说到动画制作素材全流程"
+    description: "将小说原文转换为动画制作所需的多媒体素材"
+    steps:
+      - id: "step_1"
+        name: "小说文本分析"
+        agentId: "text_analysis_01"
+        inputMapping:
+          novelText: "input.novelText"
+          analysisRequirements: "input.analysisRequirements"
+        outputMapping:
+          plotStructure: "plotStructure"
+          characterProfiles: "characterProfiles"
+          sceneIdentifications: "sceneIdentifications"
+          emotionRhythm: "emotionRhythm"
+        timeout: 600000 # 10分钟
+        
+      - id: "step_2"
+        name: "内容校正"
+        agentId: "content_revision_01"
+        dependencies: ["step_1"]
+        inputMapping:
+          originalText: "input.novelText"
+          plotStructure: "plotStructure"
+          characterProfiles: "characterProfiles"
+          sceneIdentifications: "sceneIdentifications"
+          emotionRhythm: "emotionRhythm"
+          revisionRequirements: "input.revisionRequirements"
+        outputMapping:
+          revisedScript: "revisedScript"
+          artDirection: "artDirection"
+          timingAdjustments: "timingAdjustments"
+        timeout: 900000 # 15分钟
+        
+      - id: "step_3"
+        name: "配音台词提取"
+        agentId: "dialogue_extraction_01"
+        dependencies: ["step_2"]
+        inputMapping:
+          revisedScript: "revisedScript"
+          formatRequirements: "input.dialogueFormat"
+          characterProfiles: "characterProfiles"
+          sceneIdentifications: "sceneIdentifications"
+        outputMapping:
+          dialogues: "extraction.dialogues"
+          emotionalTags: "extraction.emotionalTags"
+          characterAssignments: "extraction.characterAssignments"
+        timeout: 450000 # 7.5分钟
+        
+      - id: "step_4"
+        name: "场景提示词生成"
+        agentId: "scene_generation_01"
+        dependencies: ["step_1", "step_2"]
+        inputMapping:
+          scenes: "sceneIdentifications"
+          script: "revisedScript"
+          visualStyle: "input.visualStyle"
+        outputMapping:
+          scenePrompts: "generation.scenePrompts"
+          compositionGuides: "generation.compositionGuides"
+          colorSchemes: "generation.colorSchemes"
+        timeout: 1200000 # 20分钟
+        
+      - id: "step_5"
+        name: "总结记录"
+        agentId: "summary_01"
+        dependencies: ["step_1", "step_2", "step_3", "step_4"]
+        inputMapping:
+          allResults: "*"
+          improvementFocus: "input.improvementFocus"
+        outputMapping:
+          finalReport: "summary.finalReport"
+          characterDatabase: "summary.characterDatabase"
+          recommendations: "summary.recommendations"
+        timeout: 300000 # 5分钟
+
+# 数据模板
+dataTemplates:
+  inputTemplate:
+    novelText: "" # 原始小说文本
+    analysisRequirements: {}
+    revisionRequirements: {}
+    dialogueFormat: "standard" # standard, cinematic, theatrical
+    visualStyle: "anime" # anime, realistic, stylized
+    improvementFocus: [] # 需要特别关注的改进领域
+    
+  outputTemplate:
+    analysis:
+      plotStructure: {}
+      characterProfiles: []
+      sceneIdentifications: []
+      emotionRhythm: {}
+    revision:
+      revisedScript: ""
+      artDirection: {}
+      timingAdjustments: {}
+    extraction:
+      dialogues: []
+      emotionalTags: {}
+      characterAssignments: {}
+    generation:
+      scenePrompts: []
+      compositionGuides: []
+      colorSchemes: {}
+    summary:
+      finalReport: ""
+      characterDatabase: []
+      recommendations: []
+
+# 错误处理策略
+errorHandling:
+  retryStrategies:
+    networkError:
+      maxRetries: 5
+      backoffMultiplier: 2
+      initialDelay: 1000
+    apiLimitError:
+      maxRetries: 3
+      backoffMultiplier: 1.5
+      initialDelay: 5000
+    parsingError:
+      maxRetries: 1
+      backoffMultiplier: 1
+      initialDelay: 1000
+      
+  fallbackActions:
+    - "log_error"
+    - "notify_user"
+    - "save_partial_results"
+    - "continue_with_next_step"

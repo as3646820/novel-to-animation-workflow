@@ -1,0 +1,77 @@
+# 监控配置文件
+logging:
+  level: info
+  format: json
+  console:
+    enabled: true
+    colorize: true
+  file:
+    enabled: true
+    filename: logs/app.log
+    maxsize: 10MB
+    maxFiles: 5
+    rotation: daily
+
+# 性能监控
+performance:
+  enabled: true
+  metrics_interval: 30s
+  collect_memory: true
+  collect_cpu: true
+  collect_response_time: true
+
+# 健康检查
+health:
+  endpoint: /health
+  interval: 30s
+  timeout: 5s
+  checks:
+    - name: database
+      type: ping
+      timeout: 3s
+    - name: disk_space
+      type: threshold
+      threshold: 1GB
+    - name: memory
+      type: threshold
+      threshold: 512MB
+
+# 告警配置
+alerts:
+  enabled: true
+  channels:
+    - type: email
+      recipients: ["admin@example.com"]
+      conditions:
+        - metric: error_rate
+          threshold: 5%
+          duration: 5m
+    - type: webhook
+      url: https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK
+      conditions:
+        - metric: response_time
+          threshold: 2000ms
+          duration: 2m
+
+# 应用指标
+application_metrics:
+  workflow_execution_time:
+    enabled: true
+    labels: ["workflow_type", "agent_name"]
+  agent_performance:
+    enabled: true
+    labels: ["agent_name", "operation"]
+  error_tracking:
+    enabled: true
+    labels: ["error_type", "component"]
+
+# 数据库监控 (如果使用)
+database_monitoring:
+  enabled: false
+  connection_pool:
+    active_connections: true
+    idle_connections: true
+    total_connections: true
+  query_performance:
+    slow_queries: true
+    threshold: 1000ms

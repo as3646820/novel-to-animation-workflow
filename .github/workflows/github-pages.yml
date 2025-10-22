@@ -1,0 +1,98 @@
+name: GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: npm ci
+      
+    - name: Build project
+      run: npm run build
+      
+    - name: Prepare documentation
+      run: |
+        mkdir -p _site
+        cp README.md _site/
+        cp -r docs _site/docs
+        cp -r examples _site/examples
+        
+    - name: Generate index
+      run: |
+        cat > _site/index.html << 'EOF'
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小说到动画制作工作流系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.2.0/github-markdown.min.css">
+    <style>
+        body { max-width: 920px; margin: 0 auto; padding: 20px; }
+        .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; }
+        @media (max-width: 767px) { .markdown-body { padding: 15px; } }
+    </style>
+</head>
+<body>
+    <article class="markdown-body">
+        <h1>🎬 小说到动画制作工作流系统</h1>
+        <p><strong>多Agent协作的智能化小说改编动画制作工具</strong></p>
+        
+        <h2>🚀 快速开始</h2>
+        <ul>
+            <li><a href="docs/QUICK_START.html">快速入门指南</a> - 一分钟上手</li>
+            <li><a href="docs/USER_GUIDE.html">用户指南</a> - 完整功能说明</li>
+            <li><a href="examples/">示例文件</a> - 试用示例</li>
+        </ul>
+        
+        <h2>📚 文档</h2>
+        <ul>
+            <li><a href="docs/DEVELOPMENT.html">开发指南</a></li>
+            <li><a href="docs/DEPLOYMENT.html">部署指南</a></li>
+            <li><a href="docs/TROUBLESHOOTING.html">故障排除</a></li>
+            <li><a href="docs/API.html">API文档</a></li>
+        </ul>
+        
+        <h2>🛠️ 安装</h2>
+        <pre><code>npm install -g novel-to-animation-workflow
+        </code></pre>
+        
+        <h2>💻 使用</h2>
+        <pre><code>novel-to-animation-workflow interactive
+        </code></pre>
+        
+        <hr>
+        <p><em>此文档由GitHub Pages自动生成</em></p>
+    </article>
+</body>
+</html>
+EOF
+        
+    - name: Deploy to GitHub Pages
+      uses: peaceiris/actions-gh-pages@v3
+      if: github.ref == 'refs/heads/main'
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./_site
+        
+    - name: Upload artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: documentation
+        path: _site/

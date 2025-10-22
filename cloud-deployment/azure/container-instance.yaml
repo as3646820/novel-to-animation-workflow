@@ -1,0 +1,36 @@
+# Azure Container Instances 部署配置
+apiVersion: 2019-12-01
+location: eastus
+name: novel-workflow-aci
+properties:
+  containers:
+  - name: novel-workflow
+    properties:
+      image: mcr.microsoft.com/appsvc/staticapps:latest
+      resources:
+        requests:
+          cpu: 1.0
+          memoryInGb: 2.0
+      ports:
+      - port: 3000
+      environmentVariables:
+      - name: NODE_ENV
+        value: production
+      - name: LOG_LEVEL
+        value: info
+      - name: PORT
+        value: "3000"
+  osType: Linux
+  ipAddress:
+    type: Public
+    ports:
+    - protocol: tcp
+      port: 3000
+  diagnostics:
+    logAnalytics:
+      workspaceId: LOG_ANALYTICS_WORKSPACE_ID
+      workspaceKey: LOG_ANALYTICS_KEY
+tags:
+  environment: production
+  application: novel-workflow
+type: Microsoft.ContainerInstance/containerGroups

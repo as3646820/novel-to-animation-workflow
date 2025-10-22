@@ -1,0 +1,91 @@
+{
+  "name": "novel-animation-workflow",
+  "version": "1.0.0",
+  "description": "Multi-Agent collaboration workflow for converting novels to animation production materials",
+  "main": "dist/index.js",
+  "bin": {
+    "novel-animation": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "nodemon --exec ts-node src/index.ts",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint src/**/*.ts",
+    "lint:fix": "eslint src/**/*.ts --fix",
+    "format": "prettier --write src/**/*.ts",
+    "type-check": "tsc --noEmit",
+    "clean": "rimraf dist",
+    "verify": "node verify-setup.js",
+    "cli": "node dist/cli.js",
+    "cli:dev": "nodemon --exec ts-node src/cli-dev.ts",
+    "cli:watch": "nodemon --exec ts-node src/cli.ts",
+    "dev:watch": "nodemon --watch src --ext ts,json,yaml --exec \"npm run build && node dist/cli.js\"",
+    "dev:interactive": "NODE_ENV=development nodemon --exec ts-node src/cli-dev.ts interactive",
+    "docker:build": "docker build -t novel-animation-workflow .",
+    "docker:run": "docker run -it --rm -p 3000:3000 -v $(pwd)/input:/app/input -v $(pwd)/output:/app/output novel-animation-workflow",
+    "docker:compose": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "deploy:local": "./scripts/deploy.sh",
+    "deploy:aws": "./scripts/deploy-aws.sh",
+    "setup:dev": "./scripts/setup-dev.sh",
+    "health": "curl -f http://localhost:3000/health || exit 1",
+    "logs": "tail -f logs/app.log",
+    "backup": "tar -czf backup-$(date +%Y%m%d-%H%M%S).tar.gz output/ config/",
+    "restore": "echo 'Usage: npm run restore -- backup-file.tar.gz'"
+  },
+  "keywords": [
+    "animation",
+    "novel",
+    "workflow",
+    "multi-agent",
+    "ai",
+    "content-generation"
+  ],
+  "author": "Novel Animation Workflow Team",
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "^11.1.0",
+    "fs-extra": "^11.3.2",
+    "inquirer": "^8.2.6",
+    "js-yaml": "^4.1.0",
+    "uuid": "^9.0.1",
+    "winston": "^3.11.0",
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/inquirer": "^8.2.10",
+    "@types/js-yaml": "^4.0.8",
+    "@types/node": "^20.8.0",
+    "@types/uuid": "^9.0.6",
+    "@types/yaml": "^1.9.6",
+    "@typescript-eslint/eslint-plugin": "^6.7.4",
+    "@typescript-eslint/parser": "^6.7.4",
+    "eslint": "^8.50.0",
+    "eslint-config-prettier": "^9.0.0",
+    "eslint-plugin-prettier": "^5.0.0",
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.10",
+    "prettier": "^3.0.3",
+    "rimraf": "^5.0.5",
+    "ts-jest": "^29.1.1",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/novel-animation-workflow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/novel-animation-workflow/issues"
+  },
+  "homepage": "https://github.com/your-org/novel-animation-workflow#readme"
+}
